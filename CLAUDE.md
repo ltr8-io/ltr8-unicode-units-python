@@ -43,7 +43,7 @@ Three of the project's rules bear on every change here:
 - **A change starts from an issue at the hub**, which a commit and a pull request name as
   `Refs ltr8-io/ltr8-unicode-units#N` and never close. Issues are off in this repository, and third
   parties cannot open pull requests here (`CONTRIBUTING.md`).
-- **The version is the project's**, in lockstep with every port.
+- **The version is the project's**, the same in every port.
 
 ## Provenance
 
@@ -111,11 +111,11 @@ Every change reaches `main` through a pull request, prose included.
 A release goes to PyPI, and once published a version is permanent: PyPI never takes a file name
 twice, not even after the file or the project is deleted, and the sdist's and the wheel's names are
 the version's, so a version published cannot be published anew. The tag waits for the owner's word
-for that version, and the publishing is the owner's own act. The version released is the project's,
-set at the hub, and every port releases it together; a prerelease is this port's own. No PyPI token
-is stored anywhere: `.github/workflows/release.yml` is the project's trusted publisher on PyPI,
-through the `pypi` environment of `ltr8-io/ltr8-unicode-units-python`, which the owner has made,
-with themselves as required reviewer and the tags `v*` alone admitted.
+for that version, and the publishing is the owner's own act. The version is the project's, the same
+in every port, and the owner releases each port when it is ready; a prerelease is this port's own.
+No PyPI token is stored anywhere: `.github/workflows/release.yml` is the project's trusted publisher
+on PyPI, through the `pypi` environment of `ltr8-io/ltr8-unicode-units-python`, which the owner has
+made, with the owner as required reviewer and the tags `v*` alone admitted.
 
 1. A pull request (Shipping a change) sets `version` in `pyproject.toml` to the release, in PEP
    440's normal spelling (a release candidate is `1.0.0rc1`), and gives the changelog's section its
@@ -147,7 +147,7 @@ workflow file or environment among them, builds as usual and fails at the upload
 exchange the job's token, answering `invalid-publisher` or `invalid-pending-publisher`, and nothing
 is published.
 
-`pyproject.toml` names the author the owner chose, David Ryan, by his GitHub no-reply address.
+`pyproject.toml` names the author the owner chose, David Ryan, by the owner's GitHub no-reply address.
 
 ## Conventions
 
