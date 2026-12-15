@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ltr8-unicode-units"
-version = "0.0.0.dev0"
+version = "1.0.0"
 description = "Text counted and judged in Unicode's units, and quoted for a message."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -13,7 +13,7 @@ license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 keywords = ["unicode", "utf-8", "utf-16", "code point", "length", "quotation", "text"]
 classifiers = [
-  "Development Status :: 3 - Alpha",
+  "Development Status :: 5 - Production/Stable",
   "Intended Audience :: Developers",
   "Operating System :: OS Independent",
   "Programming Language :: Python :: 3",
@@ -26,8 +26,6 @@ classifiers = [
   "Topic :: Software Development :: Libraries",
   "Topic :: Text Processing :: General",
   "Typing :: Typed",
-  # PyPI refuses a package of this classifier. It goes in the change that sets the first version.
-  "Private :: Do Not Upload",
 ]
 dependencies = []
 

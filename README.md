@@ -25,8 +25,12 @@ https://ltr8.io.
 - No dependencies: the library imports nothing outside the standard library.
 - Typed: the package carries `py.typed`, and its own types pass `mypy --strict`.
 
-Nothing is released yet, so there is no package to install. It is imported as `ltr8.unicode_units`,
-and `ltr8` is a namespace package that other ltr8 libraries share.
+```
+pip install ltr8-unicode-units
+```
+
+It is imported as `ltr8.unicode_units`, and `ltr8` is a namespace package that other ltr8
+libraries share.
 
 ## A first look
 

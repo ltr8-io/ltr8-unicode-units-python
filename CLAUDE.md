@@ -43,7 +43,7 @@ Three of the project's rules bear on every change here:
 - **A change starts from an issue at the hub**, which a commit and a pull request name as
   `Refs ltr8-io/ltr8-unicode-units#N` and never close. Issues are off in this repository, and third
   parties cannot open pull requests here (`CONTRIBUTING.md`).
-- **The version is the project's**, in lockstep with every port.
+- **The version is the project's**, the same in every port.
 
 ## Provenance
 
@@ -108,21 +108,46 @@ Every change reaches `main` through a pull request, prose included.
 
 ## Releasing
 
-None has been made. A version published on PyPI is permanent, and no version is set anywhere until
-the owner has agreed it. `version` in `pyproject.toml` is a placeholder, `0.0.0.dev0`, and the
-classifier `Private :: Do Not Upload` has PyPI refuse the package. `pyproject.toml` names the
-author the owner chose, David Ryan, by his GitHub no-reply address.
+A release goes to PyPI, and once published a version is permanent: PyPI never takes a file name
+twice, not even after the file or the project is deleted, and the sdist's and the wheel's names are
+the version's, so a version published cannot be published anew. The tag waits for the owner's word
+for that version, and the publishing is the owner's own act. The version is the project's, the same
+in every port, and the owner releases each port when it is ready; a prerelease is this port's own.
+No PyPI token is stored anywhere: `.github/workflows/release.yml` is the project's trusted publisher
+on PyPI, through the `pypi` environment of `ltr8-io/ltr8-unicode-units-python`, which the owner has
+made, with the owner as required reviewer and the tags `v*` alone admitted.
 
-1. Before the first tag, the owner makes the environment `pypi` in this repository, with themselves
-   as required reviewer and the tags `v*` alone admitted, and a pending trusted publisher on PyPI:
-   owner `ltr8-io`, repository `ltr8-unicode-units-python`, workflow `release.yml`, environment
-   `pypi`.
-2. A pull request sets `version`, in PEP 440's spelling, gives the changelog's section its version
-   and day, and, the first time, removes the classifier and gives the README its install line. On
-   the owner's word its merge commit is tagged `v<version>`.
-3. The tag runs `.github/workflows/release.yml`, which refuses a tag that is not the version or is
-   not on `main`, runs the checks on Python 3.11, and waits at the environment for the owner.
-4. A pull request sets `version` to the next development version.
+1. A pull request (Shipping a change) sets `version` in `pyproject.toml` to the release, in PEP
+   440's normal spelling (a release candidate is `1.0.0rc1`), and gives the changelog's section its
+   version and day. On the owner's word, the pull request's merge commit on `main` is tagged
+   `v<version>`.
+2. Pushing the tag runs the release workflow. It refuses a tag that is not `v` and the version
+   `pyproject.toml` states, or whose commit is not on `main`, runs the steps of the CI job on
+   Python 3.11, keeps the sdist and the wheel as the run's `dist` artifact, and then waits at the
+   `pypi` environment. A prerelease needs nothing more: PyPI has no tag to put it under, and pip
+   prefers any final release that satisfies a requirement to a prerelease.
+3. The owner looks at what was built (the `dist` artifact, on the run's page) and approves the
+   deployment there. Nothing else publishes it. The upload carries an attestation of each file,
+   signed with the workflow's identity. Rejecting the deployment publishes nothing, and the version
+   stays free. Pushing the tag again as it stands starts nothing, GitHub already holding it: a
+   fault in the repository is fixed by a change on `main`, and the tag is moved to that commit and
+   pushed with `--force`, which runs the workflow afresh. A fault outside the repository, in the
+   publisher or the environment, is mended there and the run re-run from its page.
+4. A pull request sets `version` to the next development version: after `1.0.0rc1`,
+   `1.0.0rc2.dev0`, not `1.0.0.dev0`, which PEP 440 sorts before every release candidate of 1.0.0.
+
+The trusted publisher is in the project's Publishing settings on PyPI: GitHub, owner `ltr8-io`,
+repository `ltr8-unicode-units-python`, workflow `release.yml`, environment `pypi`. It is made
+again there from those four. Before the project's first upload it is a *pending* publisher, on the
+Publishing page of the owner's account (https://pypi.org/manage/account/publishing/), which the
+owner makes before the tag; the first upload through it creates the project and makes it the
+project's own publisher. A pending publisher reserves no name: another account registering
+`ltr8-unicode-units` first voids it. A workflow with no matching publisher, a renamed repository,
+workflow file or environment among them, builds as usual and fails at the upload: PyPI refuses to
+exchange the job's token, answering `invalid-publisher` or `invalid-pending-publisher`, and nothing
+is published.
+
+`pyproject.toml` names the author the owner chose, David Ryan, by the owner's GitHub no-reply address.
 
 ## Conventions
 
