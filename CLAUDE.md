@@ -34,8 +34,7 @@ describes the flow across repositories. The hub holds what every port shares:
   answers. The tests here read it at the hub commit `HUB_PIN` names;
 - `docs/surface.md`, each public name in each language;
 - `docs/differences.md`, the differences between ports that are deliberate, and the capabilities a
-  port lacks. This port lacks `utf16_steps`, and 1,552 cases are skipped;
-- `docs/releasing.md`, the rules every release keeps.
+  port lacks. This port lacks `utf16_steps`, and 1,552 cases are skipped.
 
 Three of the project's rules bear on every change here:
 
@@ -111,8 +110,8 @@ Every change reaches `main` through a pull request, prose included.
 
 None has been made. A version published on PyPI is permanent, and no version is set anywhere until
 the owner has agreed it. `version` in `pyproject.toml` is a placeholder, `0.0.0.dev0`, and the
-classifier `Private :: Do Not Upload` has PyPI refuse the package. `pyproject.toml` names no
-`authors`: that is the owner's to settle.
+classifier `Private :: Do Not Upload` has PyPI refuse the package. `pyproject.toml` names the
+author the owner chose, David Ryan, by his GitHub no-reply address.
 
 1. Before the first tag, the owner makes the environment `pypi` in this repository, with themselves
    as required reviewer and the tags `v*` alone admitted, and a pending trusted publisher on PyPI:

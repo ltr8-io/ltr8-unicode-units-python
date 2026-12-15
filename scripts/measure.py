@@ -68,6 +68,8 @@ OCTET_SHAPES: dict[str, bytes] = {
     "100 ASCII, then FF": b"a" * 100 + b"\xff",
     "U+0000": b"\x00",
     "U+200B, three octets": b"\xe2\x80\x8b",
+    "80, continuation octets": b"\x80",
+    "16,380 ASCII, then four octets": b"a" * 16380 + b"\xf0\x9f\x98\x80",
 }
 TEXT_SHAPES: dict[str, str] = {
     "ASCII": "a",
@@ -150,6 +152,7 @@ ENTRIES = (
         ),
     ),
     Entry("decode_utf8", "octets", _refused(units.decode_utf8)),
+    Entry("decode_utf8 of accepted octets", "octets", _refused(units.decode_utf8)),
     Entry("check_utf8", "octets", _refused(units.check_utf8)),
     Entry("utf8_refusal", "octets", units.utf8_refusal),
     Entry("is_valid_utf8", "octets", units.is_valid_utf8),
@@ -279,6 +282,12 @@ def rows() -> list[Row]:
         1 << 20,
     )
     add(
+        "code_point_index_of_utf16 of 524,288 code points of U+1F600, from 524,288",
+        text_of("U+1F600", 1 << 20),
+        lambda text: units.code_point_index_of_utf16(text, (1 << 20) * 2 - 1, 1 << 19),
+        1 << 19,
+    )
+    add(
         "quote of 1,048,576 code points of U+E0020",
         text_of("U+E0020", 1 << 20),
         units.quote,
@@ -290,17 +299,18 @@ def rows() -> list[Row]:
 # The dearest input of each entry point by memory, as the README states it: the shape and the size
 # in units. ``check_memory`` fails where a shape or a size that is tried costs more.
 DEAREST_MEMORY: dict[str, tuple[str, int]] = {
-    "code_point_length": ("100 ASCII, then four octets", 65536),
-    "utf16_length": ("100 ASCII, then four octets", 65536),
+    "code_point_length": ("16,380 ASCII, then four octets", 65536),
+    "utf16_length": ("16,380 ASCII, then four octets", 65536),
     "utf8_length": ("U+1F600", 65536),
     "is_longer_than_utf8": ("3 ASCII, then U+1F600", 65536),
     "is_shorter_than_utf8": ("3 ASCII, then U+1F600", 65536),
-    "is_longer_than_code_points": ("100 ASCII, then four octets", 65536),
-    "is_shorter_than_code_points": ("100 ASCII, then four octets", 65536),
-    "decode_utf8": ("100 ASCII, then four octets", 1048576),
-    "check_utf8": ("100 ASCII, then four octets", 65536),
-    "utf8_refusal": ("100 ASCII, then four octets", 65536),
-    "is_valid_utf8": ("100 ASCII, then four octets", 65536),
+    "is_longer_than_code_points": ("16,380 ASCII, then four octets", 65536),
+    "is_shorter_than_code_points": ("16,380 ASCII, then four octets", 65536),
+    "decode_utf8": ("16,380 ASCII, then four octets", 65536),
+    "decode_utf8 of accepted octets": ("16,380 ASCII, then four octets", 1048576),
+    "check_utf8": ("16,380 ASCII, then four octets", 65536),
+    "utf8_refusal": ("16,380 ASCII, then four octets", 65536),
+    "is_valid_utf8": ("16,380 ASCII, then four octets", 65536),
     "quote of a text": ("U+E0020", 4096),
     "quote of octets": ("U+E0020, four octets", 4096),
     "escape of a text": ("U+E0020", 1048576),
@@ -308,8 +318,8 @@ DEAREST_MEMORY: dict[str, tuple[str, int]] = {
     "lone_surrogate_index": ("a lone surrogate", 4096),
     "utf16_index at the end": ("U+1F600", 65536),
     "code_point_index_of_utf16 at the end": ("U+1F600", 65536),
-    "utf8_index at the end": ("100 ASCII, then four octets", 65536),
-    "code_point_index_of_utf8 at the last octet": ("100 ASCII, then four octets", 65536),
+    "utf8_index at the end": ("16,380 ASCII, then four octets", 65536),
+    "code_point_index_of_utf8 at the last octet": ("16,380 ASCII, then four octets", 65536),
 }
 
 

@@ -4,7 +4,7 @@ from codecs import utf_8_decode
 
 from ._errors import Utf8Reason, Utf8Refusal, Utf8SyntaxError, _make, message
 from ._host import first_fault
-from ._range import END, OCTET_CHUNK, Octets, octets_view
+from ._range import END, Octets, octets_view
 
 
 def _reason(name: str) -> Utf8Reason:
@@ -55,23 +55,12 @@ def is_valid_utf8(octets: Octets, /, pos: int = 0, endpos: int = END) -> bool:
 def decode_utf8(octets: Octets, /, pos: int = 0, endpos: int = END) -> str:
     """
     The text that the range encodes, with a U+FEFF that begins it kept, or a ``Utf8SyntaxError``.
-    The octets are read a piece at a time, and a refusal costs what is read to it.
+    The octets are judged a piece at a time, so a refusal costs what is read to it and holds no
+    text; an accepted range is then decoded once, so no piece of text is kept beside the answer.
     """
     with octets_view(octets, pos, endpos) as (view, start, end):
-        pieces: list[str] = []
-        position = start
-        while position < end:
-            last = min(position + OCTET_CHUNK, end)
-            try:
-                piece, consumed = utf_8_decode(view[position:last], "strict", last == end)
-            except UnicodeDecodeError as error:
-                # Numbers alone leave the block. The error holds a copy of the piece, which is
-                # let go, and the pieces are not the range: a refusal costs what is read to it.
-                name, index, length = error.reason, position + error.start, error.end - error.start
-                break
-            pieces.append(piece)
-            position += consumed
-        else:
-            return pieces[0] if len(pieces) == 1 else "".join(pieces)
-    reason = _reason(name)
-    raise Utf8SyntaxError(message(reason, index), reason, index, length)
+        fault = first_fault(view, start, end)
+        if fault is None:
+            return utf_8_decode(view[start:end], "strict", True)[0]
+    reason = _reason(fault[0])
+    raise Utf8SyntaxError(message(reason, fault[1]), reason, fault[1], fault[2])

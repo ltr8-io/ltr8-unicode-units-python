@@ -220,6 +220,18 @@ class Loud(str):
     def __iter__(self) -> Any:
         raise AssertionError("a method of a subclass ran")
 
+    def __eq__(self, other: object) -> bool:
+        raise AssertionError("a method of a subclass ran")
+
+    def __hash__(self) -> int:
+        raise AssertionError("a method of a subclass ran")
+
+    def __contains__(self, item: object) -> bool:
+        raise AssertionError("a method of a subclass ran")
+
+    def __str__(self) -> str:
+        raise AssertionError("a method of a subclass ran")
+
 
 @dataclass(frozen=True)
 class Subject:
@@ -909,12 +921,10 @@ def test_the_hubs_tool_plants_wrong_answers_and_each_is_found(tmp_path: Path) ->
     report = run_suite(read_suite(out, FORMATS))
     # A plant that no case of the contract can hold is a fault of the reader, and the rest fail.
     refused_by_reader = {i for i in changed for fault in report.faults if f"case {i}:" in fault}
-    skipped = {case.id for family in read_suite(out, FORMATS).values() for case in family.cases}
-    assert set(report.failed) | refused_by_reader <= set(changed) | skipped
-    assert (
-        set(report.failed) | refused_by_reader
-        >= {i for i in changed if not i.split(".")[0].endswith("steps") and "step" not in i} | set()
-    ), (changed, report.failed)
+    # Each plant fails, and nothing that was not planted does. A plant of a step is not run.
+    found = set(report.failed) | refused_by_reader
+    assert found <= set(changed), (changed, report.failed)
+    assert found >= {i for i in changed if "step" not in i}, (changed, report.failed)
     assert set(report.failed).isdisjoint(refused_by_reader)
 
 

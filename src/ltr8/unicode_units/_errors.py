@@ -2,6 +2,7 @@
 
 from typing import Final, Literal, TypeAlias, final
 
+# A minor version may add a reason; a caller that matches every reason keeps a default arm.
 Utf8Reason: TypeAlias = Literal["INVALID_START", "INVALID_CONTINUATION", "TRUNCATED"]
 
 _REASONS: Final = ("INVALID_START", "INVALID_CONTINUATION", "TRUNCATED")
@@ -23,6 +24,7 @@ class Utf8SyntaxError(ValueError):
 
     ``str(error)``, the message, is for reading and may be logged whatever the octets: it holds
     numbers alone. No attribute holds the octets, and ``__context__`` and ``__cause__`` are empty.
+    A minor version may add a reason; a caller that matches every reason keeps a default arm.
     The traceback of an error that was caught holds the frames that raised it, as any exception's
     does: ``error.with_traceback(None)`` lets go of it.
 
@@ -62,6 +64,7 @@ class Utf8Refusal:
     """
     Why octets are not UTF-8, answered by ``utf8_refusal`` and not raised. ``reason``, ``index`` and
     ``length`` are those of a ``Utf8SyntaxError``. It is immutable, and only the library makes one.
+    A minor version may add a reason; a caller that matches every reason keeps a default arm.
     """
 
     __slots__ = ("index", "length", "reason")

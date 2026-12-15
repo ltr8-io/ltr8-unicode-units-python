@@ -168,18 +168,19 @@ the first piece, time is linear and memory does not grow, but for the three that
 | One read | Time, 3.11 | Time, 3.15 | Memory, 3.11 | Memory, 3.15 |
 |---|---:|---:|---:|---:|
 | code_point_length of 1,048,576 octets of ASCII | 0.07 ms | 0.06 ms | 35.1 KB | 35.3 KB |
-| code_point_length of 1,048,576 octets of FF | 5.03 ms | 4.06 ms | 84.3 KB | 84.4 KB |
-| utf16_length of 1,048,576 octets of four | 0.72 ms | 0.73 ms | 100.7 KB | 101.1 KB |
-| utf8_length of 1,048,576 code points of U+20AC | 0.86 ms | 0.92 ms | 21.2 KB | 21.5 KB |
+| code_point_length of 1,048,576 octets of FF | 4.96 ms | 4.08 ms | 84.3 KB | 84.4 KB |
+| utf16_length of 1,048,576 octets of four | 0.72 ms | 0.72 ms | 100.7 KB | 101.1 KB |
+| utf8_length of 1,048,576 code points of U+20AC | 0.86 ms | 0.90 ms | 21.2 KB | 21.5 KB |
 | utf8_length of 1,048,576 code points of ASCII | 0.00 ms | 0.00 ms | 0.2 KB | 0.2 KB |
-| check_utf8 of 1,048,576 octets of ASCII, then FF | 0.07 ms | 0.06 ms | 51.1 KB | 51.2 KB |
-| decode_utf8 of 1,048,576 octets of ASCII, then FF | 0.07 ms | 0.06 ms | 1070.5 KB | 1070.0 KB |
-| decode_utf8 of 1,048,576 octets of ASCII | 0.08 ms | 0.08 ms | 2102.5 KB | 2102.1 KB |
-| decode_utf8 of 262,144 supplementary characters | 0.47 ms | 0.46 ms | 2104.3 KB | 2103.3 KB |
-| escape of 262,144 octets of U+E0020 | 54.60 ms | 62.49 ms | 4723.8 KB | 4723.5 KB |
+| check_utf8 of 1,048,576 octets of ASCII, then FF | 0.06 ms | 0.06 ms | 51.1 KB | 51.2 KB |
+| decode_utf8 of 1,048,576 octets of ASCII, then FF | 0.06 ms | 0.06 ms | 51.1 KB | 51.2 KB |
+| decode_utf8 of 1,048,576 octets of ASCII | 0.11 ms | 0.11 ms | 1050.1 KB | 1050.4 KB |
+| decode_utf8 of 262,144 supplementary characters | 0.85 ms | 0.85 ms | 5244.3 KB | 5244.5 KB |
+| escape of 262,144 octets of U+E0020 | 55.23 ms | 62.09 ms | 4723.8 KB | 4723.5 KB |
+| code_point_index_of_utf16 of 524,288 code points of U+1F600, from 524,288 | 1.41 ms | 1.38 ms | 33.9 KB | 34.2 KB |
 | quote of 1,048,576 code points of U+E0020 | 0.01 ms | 0.01 ms | 4.7 KB | 4.4 KB |
 
-The dearest input of each entry point is searched for by `scripts/measure.py`, over 15 shapes of
+The dearest input of each entry point is searched for by `scripts/measure.py`, over 17 shapes of
 octets and 10 of text, at 16, 4,096, 4,097, 65,536 and 1,048,576 units, and CI fails where one
 holds more memory than the one stated here by more than 1%. The time is the dearest a unit that the
 search finds at 65,536 and 1,048,576 units, and a shape of one entry point is dear for another
@@ -187,26 +188,27 @@ reason than another's.
 
 | Entry point | Dearest by memory | Units | Memory, 3.11 | Memory, 3.15 | Time a unit, 3.11 | Time a unit, 3.15 |
 |---|---|---:|---:|---:|---:|---:|
-| `code_point_length` | 100 ASCII, then four octets | 65,536 | 147.9 KB | 148.0 KB | 4.9 ns | 4.7 ns |
-| `utf16_length` | 100 ASCII, then four octets | 65,536 | 147.9 KB | 148.3 KB | 5.4 ns | 5.1 ns |
+| `code_point_length` | 16,380 ASCII, then four octets | 65,536 | 149.7 KB | 149.8 KB | 5.5 ns | 4.9 ns |
+| `utf16_length` | 16,380 ASCII, then four octets | 65,536 | 149.8 KB | 150.2 KB | 5.0 ns | 4.9 ns |
 | `utf8_length` | U+1F600 | 65,536 | 33.3 KB | 33.6 KB | 0.9 ns | 0.9 ns |
-| `is_longer_than_utf8` | 3 ASCII, then U+1F600 | 65,536 | 33.4 KB | 33.7 KB | 1.9 ns | 1.8 ns |
-| `is_shorter_than_utf8` | 3 ASCII, then U+1F600 | 65,536 | 33.4 KB | 33.7 KB | 1.8 ns | 1.8 ns |
-| `is_longer_than_code_points` | 100 ASCII, then four octets | 65,536 | 147.9 KB | 148.0 KB | 4.9 ns | 4.8 ns |
-| `is_shorter_than_code_points` | 100 ASCII, then four octets | 65,536 | 147.9 KB | 148.0 KB | 4.9 ns | 5.8 ns |
-| `decode_utf8` | 100 ASCII, then four octets | 1,048,576 | 4098.9 KB | 4097.9 KB | 0.6 ns | 0.6 ns |
-| `check_utf8` | 100 ASCII, then four octets | 65,536 | 147.6 KB | 147.6 KB | 0.6 ns | 0.6 ns |
-| `utf8_refusal` | 100 ASCII, then four octets | 65,536 | 147.6 KB | 147.6 KB | 0.5 ns | 0.6 ns |
-| `is_valid_utf8` | 100 ASCII, then four octets | 65,536 | 147.2 KB | 147.3 KB | 0.5 ns | 0.5 ns |
+| `is_longer_than_utf8` | 3 ASCII, then U+1F600 | 65,536 | 33.4 KB | 33.7 KB | 1.9 ns | 1.7 ns |
+| `is_shorter_than_utf8` | 3 ASCII, then U+1F600 | 65,536 | 33.4 KB | 33.7 KB | 1.9 ns | 1.7 ns |
+| `is_longer_than_code_points` | 16,380 ASCII, then four octets | 65,536 | 149.7 KB | 149.8 KB | 4.9 ns | 4.8 ns |
+| `is_shorter_than_code_points` | 16,380 ASCII, then four octets | 65,536 | 149.7 KB | 149.8 KB | 5.0 ns | 4.7 ns |
+| `decode_utf8` | 16,380 ASCII, then four octets | 65,536 | 149.1 KB | 149.1 KB | 0.5 ns | 0.6 ns |
+| `decode_utf8 of accepted octets` | 16,380 ASCII, then four octets | 1,048,576 | 5244.3 KB | 5244.5 KB | 1.0 ns | 1.0 ns |
+| `check_utf8` | 16,380 ASCII, then four octets | 65,536 | 149.1 KB | 149.1 KB | 0.6 ns | 0.6 ns |
+| `utf8_refusal` | 16,380 ASCII, then four octets | 65,536 | 149.1 KB | 149.1 KB | 0.5 ns | 0.5 ns |
+| `is_valid_utf8` | 16,380 ASCII, then four octets | 65,536 | 149.1 KB | 149.1 KB | 0.5 ns | 0.5 ns |
 | `quote of a text` | U+E0020 | 4,096 | 4.7 KB | 4.4 KB | 0.1 ns | 0.1 ns |
 | `quote of octets` | U+E0020, four octets | 4,096 | 5.2 KB | 5.0 KB | 0.2 ns | 0.2 ns |
-| `escape of a text` | U+E0020 | 1,048,576 | 18889.6 KB | 18887.6 KB | 210.0 ns | 246.2 ns |
-| `escape of octets` | U+0000 | 1,048,576 | 12588.1 KB | 12587.8 KB | 173.0 ns | 202.0 ns |
-| `lone_surrogate_index` | a lone surrogate | 4,096 | 1.3 KB | 1.4 KB | 4.1 ns | 5.8 ns |
-| `utf16_index at the end` | U+1F600 | 65,536 | 33.5 KB | 33.8 KB | 72.3 ns | 88.1 ns |
-| `code_point_index_of_utf16 at the end` | U+1F600 | 65,536 | 33.6 KB | 33.9 KB | 146.4 ns | 183.0 ns |
-| `utf8_index at the end` | 100 ASCII, then four octets | 65,536 | 147.9 KB | 148.0 KB | 10.6 ns | 10.1 ns |
-| `code_point_index_of_utf8 at the last octet` | 100 ASCII, then four octets | 65,536 | 147.9 KB | 148.0 KB | 5.1 ns | 5.2 ns |
+| `escape of a text` | U+E0020 | 1,048,576 | 18889.6 KB | 18887.6 KB | 203.8 ns | 222.2 ns |
+| `escape of octets` | U+0000 | 1,048,576 | 12588.1 KB | 12587.8 KB | 169.6 ns | 185.7 ns |
+| `lone_surrogate_index` | a lone surrogate | 4,096 | 1.3 KB | 1.4 KB | 3.9 ns | 5.2 ns |
+| `utf16_index at the end` | U+1F600 | 65,536 | 33.5 KB | 33.8 KB | 73.7 ns | 79.6 ns |
+| `code_point_index_of_utf16 at the end` | U+1F600 | 65,536 | 33.6 KB | 33.9 KB | 147.8 ns | 157.3 ns |
+| `utf8_index at the end` | 16,380 ASCII, then four octets | 65,536 | 149.7 KB | 149.8 KB | 9.7 ns | 10.3 ns |
+| `code_point_index_of_utf8 at the last octet` | 16,380 ASCII, then four octets | 65,536 | 149.8 KB | 150.0 KB | 5.2 ns | 4.9 ns |
 
 - **Octets are read a piece at a time by the host's decoder**, with `errors="replace"` for a count,
   which writes one U+FFFD for each maximal subpart, and strict for a refusal. The dearest octets are
@@ -220,10 +222,12 @@ reason than another's.
   a text of n code points is n to 4n octets of UTF-8, and n octets decode to n/4 to n code points.
   The rest is read a piece at a time until what is left cannot change the answer, and
   `tests/test_costs.py` counts the octets that the decoder is given.
-- **`decode_utf8` of an accepted text holds up to 4.1 times the octets**: the pieces and the text
-  they are joined into, each four bytes a code point where the text holds a supplementary
-  character. The host's own `bytes.decode` holds 5.2 times for such octets, and 1 for ASCII, where
-  this holds 2.
+- **`decode_utf8` of an accepted text holds up to 5.0 times the octets**: it judges the range a
+  piece at a time, which holds a piece, and then decodes it whole once. The answer is four bytes a
+  code point where it holds a supplementary character, and the host's own decoder first makes room
+  for four bytes an octet and then gives back what it did not use. The host's own `bytes.decode`
+  holds the same, 5.0 times on Python 3.11 and on 3.15 as measured here, and 1 for ASCII, where
+  this holds 1.
 - **`escape` holds twice its answer**, which is up to 9 characters for each code point: the escaped
   pieces, and what they are joined into. It takes 0.2 us a code point that is escaped, since each
   one is a call of a Python function.
@@ -267,9 +271,12 @@ reason than another's.
 - **A `str` subclass is read as the `str` it is.** Its own methods are not run.
 - **A text that is not a `str` or octets that are not bytes** is a `TypeError`: a `str` is no
   octets, and octets are no text. A `memoryview` of a format other than bytes is read as bytes, and
-  one that is not one run is a `TypeError`. A `bytearray` is not held locked after a read.
+  one that is not one run is a `TypeError`. A `memoryview` that has been released is a `ValueError`,
+  as the host raises it. A `bytearray` is not held locked after a read.
 - **A refusal of an index is an `IndexError`**, and of a code point's name a `ValueError`. Their
   messages hold numbers alone.
+
+The three reasons are those of Table 3-7. A minor version may add a reason; a caller that matches every reason keeps a default arm.
 
 ## Why the standard library's answers differ
 

@@ -8,6 +8,7 @@ version = "0.0.0.dev0"
 description = "Text counted and judged in Unicode's units, and quoted for a message."
 readme = "README.md"
 requires-python = ">=3.11"
+authors = [{ name = "David Ryan", email = "oobles@users.noreply.github.com" }]
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 keywords = ["unicode", "utf-8", "utf-16", "code point", "length", "quotation", "text"]
@@ -31,7 +32,7 @@ classifiers = [
 dependencies = []
 
 [project.urls]
-Homepage = "https://github.com/ltr8-io/ltr8-unicode-units-python#readme"
+Homepage = "https://ltr8.io/unicode-units/python/"
 Author = "https://litterat.io/"
 Repository = "https://github.com/ltr8-io/ltr8-unicode-units-python"
 Issues = "https://github.com/ltr8-io/ltr8-unicode-units/issues"

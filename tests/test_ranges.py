@@ -4,6 +4,7 @@ import array
 import re
 import sys
 from collections.abc import Callable
+from functools import partial
 from typing import Any
 
 import pytest
@@ -123,6 +124,29 @@ def test_the_lone_surrogate_found_is_an_index_of_the_whole_text() -> None:
     assert units.lone_surrogate_index(text, 5, 3) is None
 
 
+def test_a_position_past_the_end_is_the_end_for_each_conversion() -> None:
+    # A clamp without its upper bound answers 10 for the first, where 3 is right.
+    for pos in (3, 4, 10, 2**40, sys.maxsize):
+        assert units.utf8_index(b"abc", 0, pos) == 3
+        assert units.utf16_index("abc", 0, pos) == 3
+        assert units.code_point_index_of_utf8(b"abc", 3, pos) == 0
+        assert units.code_point_index_of_utf16("abc", 3, pos) == 0
+        outsides: list[Callable[[], Any]] = [
+            partial(units.utf8_index, b"abc", 1, pos),
+            partial(units.utf16_index, "abc", 1, pos),
+            partial(units.code_point_index_of_utf8, b"abc", 2, pos),
+            partial(units.code_point_index_of_utf16, "abc", 2, pos),
+        ]
+        for outside in outsides:
+            with pytest.raises(IndexError):
+                outside()
+        # An end past the end is the end as well.
+        assert units.utf8_index(b"abc", 3, 0, pos) == 3
+        assert units.utf16_index("abc", 3, 0, pos) == 3
+        assert units.code_point_index_of_utf8(b"abc", 3, 0, pos) == 3
+        assert units.code_point_index_of_utf16("abc", 3, 0, pos) == 3
+
+
 def test_a_range_is_by_place_or_by_name() -> None:
     assert (
         units.code_point_length("abcdef", 1, 4)
@@ -213,6 +237,10 @@ def test_a_bytearray_can_be_resized_after_every_read_and_every_refusal() -> None
         lambda: units.utf8_index(data, 1),
         lambda: units.code_point_index_of_utf8(data, 2),
         lambda: units.is_longer_than_code_points(data, 1),
+        lambda: units.is_shorter_than_code_points(data, 1),
+        lambda: units.escape(data),
+        lambda: units.decode_utf8(data, 0, 2),
+        lambda: units.check_utf8(data, 0, 2),
     ):
         read()
         data.append(0x41)

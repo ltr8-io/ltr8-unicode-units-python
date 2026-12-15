@@ -44,15 +44,20 @@ def code_point_index_of_utf16(
     units = 0
     while before.position < start:
         units += utf16_units_of(before.next())
+    found = _code_point_at(text, start, end, wanted - units)
+    if found is not None:
+        return found
+    # The helper's piece is gone: the frame that raises holds none of the text.
+    raise _outside("UTF-16 index", wanted, units, units + _units(text, start, end))
+
+
+def _code_point_at(text: str, start: int, end: int, target: int) -> int | None:
+    """The code point, counted from ``start``, that the unit ``target`` falls in, or None."""
     pieces = Pieces(text, start, end, TEXT_CHUNK)
-    # Where the wanted unit is, counted from the start of the range.
-    target = wanted - units
     seen = 0
     while target >= 0:
         if pieces.position == end:
-            if target == seen:
-                return end - start
-            break
+            return end - start if target == seen else None
         first = pieces.position
         piece = pieces.next()
         size = utf16_units_of(piece)
@@ -64,7 +69,7 @@ def code_point_index_of_utf16(
                 seen += width
             raise AssertionError("a piece held fewer units than it counted")
         seen += size
-    raise _outside("UTF-16 index", wanted, units, units + _units(text, start, end))
+    return None
 
 
 def utf8_index(octets: Octets, code_point_index: int, /, pos: int = 0, endpos: int = END) -> int:
@@ -76,21 +81,29 @@ def utf8_index(octets: Octets, code_point_index: int, /, pos: int = 0, endpos: i
     """
     with octets_view(octets, pos, endpos) as (view, start, end):
         wanted = as_int(code_point_index)
-        position, remaining = start, wanted
-        if remaining >= 0:
-            pieces = decoded(view, start, end, OCTET_CHUNK)
-            while remaining > 0 and position < end:
-                piece, after = next(pieces)
-                if len(piece) > remaining:
-                    # The code point is in this piece: walk its sequences from where it began.
-                    for _ in range(remaining):
-                        position += item_length(view, position, end)
-                    return position
-                remaining -= len(piece)
-                position = after
-            if remaining == 0:
-                return position
+        found = _octet_of(view, start, end, wanted)
+        if found is not None:
+            return found
+        # The helper's pieces are gone: the frame that raises holds none of the text.
         raise _outside("code point index", wanted, 0, _count(view, start, end))
+
+
+def _octet_of(view: memoryview, start: int, end: int, wanted: int) -> int | None:
+    """The octet index of the code point at ``wanted``, or of the end; None where it is outside."""
+    if wanted < 0:
+        return None
+    position, remaining = start, wanted
+    pieces = decoded(view, start, end, OCTET_CHUNK)
+    while remaining > 0 and position < end:
+        piece, after = next(pieces)
+        if len(piece) > remaining:
+            # The code point is in this piece: walk its sequences from where it began.
+            for _ in range(remaining):
+                position += item_length(view, position, end)
+            return position
+        remaining -= len(piece)
+        position = after
+    return position if remaining == 0 else None
 
 
 def code_point_index_of_utf8(
@@ -111,8 +124,14 @@ def code_point_index_of_utf8(
         # An octet that is no continuation begins a sequence or a subpart, so what is before the
         # nearest one is read apart from what is after it.
         begin = wanted
-        while begin > start and 0x80 <= view[begin] <= 0xBF:
-            begin -= 1
+        # A sequence is of 4 octets at the most, so only the 3 octets before this one can belong to
+        # it. Where all 3 are continuations as well, the lead is 4 or more behind, and this octet
+        # is a subpart of its own.
+        for _ in range(3):
+            if begin > start and 0x80 <= view[begin] <= 0xBF:
+                begin -= 1
+        if begin > start and 0x80 <= view[begin] <= 0xBF:
+            begin = wanted
         before = _count(view, start, begin)
         # What follows the sequence at ``begin`` up to the octet is continuation octets, each a
         # subpart of its own.

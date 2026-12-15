@@ -147,3 +147,19 @@ def test_the_messages_state_the_index_and_the_range_and_nothing_of_the_text() ->
     assert str(caught.value) == "the octet index 4 is outside 1 to 3"
     for error in (IndexError, ValueError):
         assert error is not None
+
+
+def test_a_character_split_across_a_piece_of_octets_is_read_whole() -> None:
+    # A piece is 16,384 octets, and the four-octet character begins at the last 1, 2 or 3 of one.
+    for before in (16380, 16381, 16382, 16383, 16384, 32767):
+        octets = b"a" * before + "\U0001f600".encode() + b"b" * 5
+        text = "a" * before + "\U0001f600" + "b" * 5
+        assert units.decode_utf8(octets) == text
+        assert units.code_point_length(octets) == len(text)
+        assert units.utf16_length(octets) == len(text) + 1
+        assert units.utf8_index(octets, before + 1) == before + 4
+        assert units.code_point_index_of_utf8(octets, before + 2) == before
+        assert units.code_point_index_of_utf8(octets, before + 4) == before + 1
+        units.check_utf8(octets)
+        refused = units.utf8_refusal(octets[: before + 2])
+        assert refused is not None and (refused.index, refused.length) == (before, 2)

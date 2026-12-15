@@ -7,13 +7,13 @@
 #   .references/PIN                      the commit, which the tests hold to HUB_PIN
 #
 # The files come from the sibling checkout ../ltr8-unicode-units, or from the checkout that
-# LTR8_HUB_UNICODE_IDENTIFIER names, where that holds the commit, read from the commit and never
+# LTR8_HUB_UNICODE_UNITS names, where that holds the commit, read from the commit and never
 # from its working tree, and otherwise from GitHub, with no token. A .references/ already at the
 # pin is left alone, and --force fetches it again. On failure the one there was stays as it was, and
 # nothing half-fetched is left.
 set -euo pipefail
 
-HUB_PIN="6d6c18096e3c05f16afe2b6e6abf5cbf45077342"
+HUB_PIN="da21fcb28efd95785897160e499a75f9117afab5"
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 REFERENCES="$ROOT/.references"

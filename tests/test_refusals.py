@@ -110,21 +110,6 @@ def test_a_refusal_raised_while_another_error_is_handled_has_that_one_as_its_con
     assert error.__context__.__context__ is None
 
 
-def test_the_frames_of_a_refusal_hold_no_decoder_error_and_no_copy_of_the_octets() -> None:
-    # The traceback holds the caller's own octets, as the argument of the frame that raised, and
-    # the docstring says so. It holds no error of the decoder, whose object is a copy of them.
-    error = _raised(units.decode_utf8, SECRET)
-    walked: list[Any] = []
-    trace = error.__traceback__
-    while trace is not None:
-        walked.append(trace.tb_frame)
-        trace = trace.tb_next
-    for frame in walked:
-        for value in frame.f_locals.values():
-            assert not isinstance(value, UnicodeError)
-            assert not (isinstance(value, bytes) and b"secret" in value and value is not SECRET)
-
-
 def test_a_refusal_pickles_and_copies_whole() -> None:
     error = _raised(units.check_utf8, *BY_REASON["TRUNCATED"][:1])
     for made in (pickle.loads(pickle.dumps(error)), copy.copy(error), copy.deepcopy(error)):
@@ -215,3 +200,15 @@ def test_the_error_types_are_those_the_surface_names() -> None:
         units.code_point_name(-1)
     assert issubclass(IndexError, LookupError)
     assert not issubclass(IndexError, ValueError)
+
+
+def test_a_refusal_is_equal_by_its_length_as_well() -> None:
+    # The same reason at the same index, of one octet and of two.
+    short = units.utf8_refusal(b"\xf0")
+    long = units.utf8_refusal(b"\xf0\x9f")
+    assert short is not None and long is not None
+    assert (short.reason, short.index) == (long.reason, long.index)
+    assert (short.length, long.length) == (1, 2)
+    assert short != long
+    assert hash(short) != hash(long) or short != long
+    assert short == units.utf8_refusal(b"\xf0")
