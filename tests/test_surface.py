@@ -182,8 +182,8 @@ def test_the_library_imports_the_standard_library_alone_and_has_no_dependency() 
             assert set(roots) <= allowed, (path.name, roots)
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     assert project["dependencies"] == []
-    assert project["version"] == "0.0.0.dev0"
-    assert "Private :: Do Not Upload" in project["classifiers"]
+    assert project["version"] == "1.0.0"
+    assert "Private :: Do Not Upload" not in project["classifiers"]
     assert project["requires-python"] == ">=3.11"
 
 

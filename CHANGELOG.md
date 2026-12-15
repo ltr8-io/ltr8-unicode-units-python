@@ -3,9 +3,9 @@
 What each version of `ltr8-unicode-units` changed. The versions are the project's, the same
 in every port.
 
-## Unreleased
+## 1.0.0 - 2026-12-15
 
-### Added
+The first release.
 
 - The first implementation: the lengths of a text and of UTF-8 octets in code points, UTF-16 units
   and octets, the four bounds and the first lone surrogate, the refusal of octets that are not UTF-8
