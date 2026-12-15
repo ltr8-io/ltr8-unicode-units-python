@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ltr8-unicode-units"
-version = "1.0.0"
+version = "1.0.1.dev0"
 description = "Text counted and judged in Unicode's units, and quoted for a message."
 readme = "README.md"
 requires-python = ">=3.11"
