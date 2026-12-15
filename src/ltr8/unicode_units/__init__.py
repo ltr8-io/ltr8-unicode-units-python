@@ -11,7 +11,8 @@ of escapes. It holds no Unicode data that changes between versions.
 
 A text is a ``str``, and octets are ``bytes``, a ``bytearray`` or a ``memoryview``. The text or
 octets are the first argument, by place alone; ``pos`` and ``endpos`` read a part of a larger text
-as ``re`` does, and no index of an answer counts from ``pos``.
+as ``re`` does. A code-point index counts from ``pos``; the index of ``lone_surrogate_index``,
+a UTF-16 index, an octet index and a refusal's index count from the start of the whole text.
 """
 
 from ._counts import (

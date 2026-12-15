@@ -42,7 +42,10 @@ def check_utf8(octets: Octets, /, pos: int = 0, endpos: int = END) -> None:
     refusal = utf8_refusal(octets, pos, endpos)
     if refusal is not None:
         raise Utf8SyntaxError(
-            message(refusal.reason, refusal.index), refusal.reason, refusal.index, refusal.length
+            message(refusal.reason, refusal.index, refusal.length),
+            refusal.reason,
+            refusal.index,
+            refusal.length,
         )
 
 
@@ -68,4 +71,4 @@ def decode_utf8(octets: Octets, /, pos: int = 0, endpos: int = END) -> str:
                 # leave, and the refusal is raised below, outside this handler.
                 fault = (error.reason, start + error.start, error.end - error.start)
     reason = _reason(fault[0])
-    raise Utf8SyntaxError(message(reason, fault[1]), reason, fault[1], fault[2])
+    raise Utf8SyntaxError(message(reason, fault[1], fault[2]), reason, fault[1], fault[2])

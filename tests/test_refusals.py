@@ -13,12 +13,20 @@ from ltr8.unicode_units import Utf8Refusal, Utf8SyntaxError
 
 SECRET = b"secret\xe2\x82"
 
-MESSAGES = {
-    "INVALID_START": "the octet at index {i} begins no sequence of UTF-8",
-    "INVALID_CONTINUATION": (
-        "an octet cannot continue the sequence of UTF-8 that begins at index {i}"
+
+def _sequence(length: int) -> str:
+    return "an octet" if length == 1 else f"{length} octets"
+
+
+# The words of each reason, from the index and the length: java's, with the length stated.
+MESSAGES: dict[str, Any] = {
+    "INVALID_START": lambda i, n: f"the octet at index {i} begins no sequence of UTF-8",
+    "INVALID_CONTINUATION": lambda i, n: (
+        f"the sequence of UTF-8 of {_sequence(n)} at index {i} is not continued at index {i + n}"
     ),
-    "TRUNCATED": "the octets end inside the sequence of UTF-8 that begins at index {i}",
+    "TRUNCATED": lambda i, n: (
+        f"the octets end inside the sequence of UTF-8 of {_sequence(n)} at index {i}"
+    ),
 }
 # One input of each reason, with a character beyond ASCII before the fault, at an index past 0.
 BY_REASON = {
@@ -41,13 +49,13 @@ def test_the_reason_the_index_the_length_and_the_message_are_these(reason: str) 
         for subject in (octets, bytearray(octets), memoryview(octets)):
             error = _raised(read, subject)
             assert (error.reason, error.index, error.length) == (reason, index, length)
-            assert str(error) == MESSAGES[reason].format(i=index)
-            assert error.args == (MESSAGES[reason].format(i=index), reason, index, length)
+            assert str(error) == MESSAGES[reason](index, length)
+            assert error.args == (MESSAGES[reason](index, length), reason, index, length)
     # A range: the index is of the whole octets, and the message names it.
     padded = b"\xff\xff" + octets
     error = _raised(units.check_utf8, padded, 2)
     assert (error.reason, error.index, error.length) == (reason, index + 2, length)
-    assert str(error) == MESSAGES[reason].format(i=index + 2)
+    assert str(error) == MESSAGES[reason](index + 2, length)
     refusal = units.utf8_refusal(padded, pos=2)
     assert refusal == units.utf8_refusal(padded, 2)
     assert refusal is not None

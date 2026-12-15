@@ -61,7 +61,7 @@ except Utf8SyntaxError as error:
     error.reason  # 'TRUNCATED'
     error.index  # 2
     error.length  # 2
-    str(error)  # 'the octets end inside the sequence of UTF-8 that begins at index 2'
+    str(error)  # 'the octets end inside the sequence of UTF-8 of 2 octets at index 2'
 ```
 
 The same refusal answered without raising, and the quotation that a message gives a refused text:
@@ -335,9 +335,11 @@ policy in full.
 
 ## Origin
 
-This port was written from the hub's documents, its conformance suite, and Table 3-7 and section 3.9
-of the Unicode Standard as the hub's contract states them, and from no other port's code. Like every
-port of the project, it knows nothing of TSON and is useful without it.
+The TSON implementations prepared the family of ltr8 libraries this one belongs to:
+[TSON](https://tson.io) (Typed Schema Object Notation) is where their first implementations were
+written. This port was written from the hub's documents, its conformance suite, and Table 3-7 and
+section 3.9 of the Unicode Standard as the hub's contract states them, and from no other port's
+code. Like every port of the project, it knows nothing of TSON and is useful without it.
 
 ## Licence
 

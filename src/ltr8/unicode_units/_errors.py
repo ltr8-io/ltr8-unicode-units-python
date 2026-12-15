@@ -8,13 +8,17 @@ Utf8Reason: TypeAlias = Literal["INVALID_START", "INVALID_CONTINUATION", "TRUNCA
 _REASONS: Final = ("INVALID_START", "INVALID_CONTINUATION", "TRUNCATED")
 
 
-def message(reason: Utf8Reason, index: int) -> str:
-    """The words of a refusal, which hold numbers and nothing of the octets."""
+def message(reason: Utf8Reason, index: int, length: int) -> str:
+    """The words of a refusal: the reason, the index and the length, and nothing of the octets."""
     if reason == "INVALID_START":
         return f"the octet at index {index} begins no sequence of UTF-8"
+    sequence = "an octet" if length == 1 else f"{length} octets"
     if reason == "INVALID_CONTINUATION":
-        return f"an octet cannot continue the sequence of UTF-8 that begins at index {index}"
-    return f"the octets end inside the sequence of UTF-8 that begins at index {index}"
+        return (
+            f"the sequence of UTF-8 of {sequence} at index {index} "
+            f"is not continued at index {index + length}"
+        )
+    return f"the octets end inside the sequence of UTF-8 of {sequence} at index {index}"
 
 
 class Utf8SyntaxError(ValueError):
