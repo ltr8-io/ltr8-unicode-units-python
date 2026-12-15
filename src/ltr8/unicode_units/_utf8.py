@@ -61,6 +61,11 @@ def decode_utf8(octets: Octets, /, pos: int = 0, endpos: int = END) -> str:
     with octets_view(octets, pos, endpos) as (view, start, end):
         fault = first_fault(view, start, end)
         if fault is None:
-            return utf_8_decode(view[start:end], "strict", True)[0]
+            try:
+                return utf_8_decode(view[start:end], "strict", True)[0]
+            except UnicodeDecodeError as error:
+                # A bytearray that another thread changed since it was judged. Numbers alone
+                # leave, and the refusal is raised below, outside this handler.
+                fault = (error.reason, start + error.start, error.end - error.start)
     reason = _reason(fault[0])
     raise Utf8SyntaxError(message(reason, fault[1]), reason, fault[1], fault[2])

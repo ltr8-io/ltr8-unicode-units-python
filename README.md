@@ -225,9 +225,10 @@ reason than another's.
 - **`decode_utf8` of an accepted text holds up to 5.0 times the octets**: it judges the range a
   piece at a time, which holds a piece, and then decodes it whole once. The answer is four bytes a
   code point where it holds a supplementary character, and the host's own decoder first makes room
-  for four bytes an octet and then gives back what it did not use. The host's own `bytes.decode`
-  holds the same, 5.0 times on Python 3.11 and on 3.15 as measured here, and 1 for ASCII, where
-  this holds 1.
+  for four bytes an octet and then gives back what it did not use. The host's `codecs.utf_8_decode`
+  holds the same, 5.0 times on every Python from 3.11 to 3.15, and 1 for ASCII, where this holds 1.
+  On 3.14 and later `bytes.decode` holds less than that: 1.0 times for four-octet text, 4.0 times
+  for mixed text and 0.5 times for U+00E9, and the library does not use it.
 - **`escape` holds twice its answer**, which is up to 9 characters for each code point: the escaped
   pieces, and what they are joined into. It takes 0.2 us a code point that is escaped, since each
   one is a call of a Python function.
@@ -276,7 +277,8 @@ reason than another's.
 - **A refusal of an index is an `IndexError`**, and of a code point's name a `ValueError`. Their
   messages hold numbers alone.
 
-The three reasons are those of Table 3-7. A minor version may add a reason; a caller that matches every reason keeps a default arm.
+The three reasons are those of Table 3-7. A minor version may add a reason; a caller that matches
+every reason keeps a default arm.
 
 ## Why the standard library's answers differ
 

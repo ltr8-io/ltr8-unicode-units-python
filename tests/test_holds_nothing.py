@@ -5,6 +5,7 @@ traceback holds a copy of the input, as octets, as a text, in a list or as a pie
 own object is the one thing that a frame may hold, as the argument that it was given.
 """
 
+import re
 import tracemalloc
 import types
 from collections.abc import Callable
@@ -217,3 +218,64 @@ def test_a_kept_error_holds_no_more_than_the_caller_gave() -> None:
         tracemalloc.stop()
     assert error.__traceback__ is not None
     assert kept < 1 << 20
+
+
+def _twin(word: str) -> tuple[bytes, str]:
+    """An input of the same length and shape as OCTETS and TEXT, made of another word."""
+    return (word.encode() * 4000)[: len(OCTETS)], (word * 4000)[: len(TEXT)]
+
+
+def _calls(octets: bytes, text: str) -> list[tuple[Callable[[], Any], type[Exception]]]:
+    faulted = octets + b"\xff" + octets[:50]
+    cut = octets + b"\xe2\x82"
+    return [
+        (partial(units.check_utf8, faulted), units.Utf8SyntaxError),
+        (partial(units.decode_utf8, faulted), units.Utf8SyntaxError),
+        (partial(units.check_utf8, bytearray(cut)), units.Utf8SyntaxError),
+        (partial(units.decode_utf8, memoryview(cut), 3), units.Utf8SyntaxError),
+        (partial(units.utf8_index, octets, 10**9), IndexError),
+        (partial(units.code_point_index_of_utf8, octets, -1), IndexError),
+        (partial(units.utf16_index, text, 10**9), IndexError),
+        (partial(units.code_point_index_of_utf16, text, -1), IndexError),
+        (partial(units.decode_utf8, text), TypeError),  # type: ignore[arg-type]
+        (partial(units.utf8_length, octets), TypeError),  # type: ignore[arg-type]
+        (partial(units.code_point_name, -1), ValueError),
+    ]
+
+
+def test_a_refusal_of_one_input_and_of_another_differ_in_nothing_but_the_input() -> None:
+    # Two inputs that differ outside the fault give refusals that are equal, in their messages,
+    # their arguments and their attributes: the messages are fixed words and integers alone.
+    first = _calls(*_twin("secret"))
+    second = _calls(*_twin("zqxjwv"))
+    for (one, kind), (other, _) in zip(first, second, strict=True):
+        a, b = _raised(one, kind), _raised(other, kind)
+        assert str(a) == str(b) and repr(a) == repr(b) and a.args == b.args
+        assert vars(a) == vars(b)
+        allowed = {"reason", "index", "length"} if kind is units.Utf8SyntaxError else set()
+        assert set(vars(a)) == allowed, str(a)
+        assert all(isinstance(each, str | int) for each in a.args)
+        # What is not the fixed words is an integer.
+        assert re.sub(r"\d+", "N", str(a)) == re.sub(r"\d+", "N", str(b))
+        assert not re.search(r"[A-Za-z]*\d*secr|zqxj", str(a))
+    # The test of the test: a message that quoted an octet before the fault would differ.
+    assert str(units.Utf8SyntaxError("x secr", "TRUNCATED", 1, 1)) != "x zqxj"
+
+
+def test_a_refusal_raced_by_a_changed_bytearray_holds_nothing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # The octets are judged well-formed, and are changed before they are decoded: the decoder
+    # then refuses, and what leaves is the library's refusal and none of its error.
+    data = bytearray(OCTETS + b"\xff" + OCTETS[:50])
+    monkeypatch.setattr("ltr8.unicode_units._utf8.first_fault", lambda view, start, end: None)
+    error = _raised(partial(units.decode_utf8, data), units.Utf8SyntaxError)
+    assert isinstance(error, units.Utf8SyntaxError)
+    assert (error.reason, error.index, error.length) == ("INVALID_START", len(OCTETS), 1)
+    assert error.__cause__ is None and error.__context__ is None
+    assert MARK not in str(error) and set(vars(error)) == {"reason", "index", "length"}
+    trace = error.__traceback__
+    while trace is not None:
+        for value in trace.tb_frame.f_locals.values():
+            assert not isinstance(value, UnicodeError)
+        trace = trace.tb_next
