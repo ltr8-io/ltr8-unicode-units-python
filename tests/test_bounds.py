@@ -58,6 +58,13 @@ def test_a_text_bound_is_the_length_compared_at_every_limit_and_in_every_range(t
 
 
 @pytest.mark.parametrize("text", TEXTS)
+def test_the_octets_of_a_text_are_those_of_its_range(text: str) -> None:
+    for pos in range(len(text) + 1):
+        for endpos in range(pos, len(text) + 1):
+            assert units.utf8_length(text, pos, endpos) == _utf8_length(text[pos:endpos])
+
+
+@pytest.mark.parametrize("text", TEXTS)
 def test_a_text_bound_in_pieces_of_each_small_size_answers_alike(text: str) -> None:
     size = len(text)
     for chunk in (1, 2, 3, 5):

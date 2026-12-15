@@ -103,6 +103,8 @@ def utf8_bound(
     total = 0
     while True:
         remaining = end - pieces.position
+        if remaining == 0:
+            return (total > limit if longer else total < limit), pieces.read
         # Every octet counted so far, and from one to four of each code point left.
         least, most = total + remaining, total + 4 * remaining
         if longer:
@@ -131,6 +133,8 @@ def octet_bound(
     count = 0
     while True:
         remaining = end - position
+        if remaining == 0:
+            return (count > limit if longer else count < limit), position - start
         least, most = count + (remaining + 3) // 4, count + remaining
         if longer:
             if least > limit:
