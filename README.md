@@ -213,9 +213,9 @@ reason than another's.
   those that the decoder makes a replacement of for each octet or two: 5 ns an octet, where ASCII
   takes 0.06 ns.
 - **A refusal costs what is read to it.** A fault at the 100,000th octet of 16 million reads 100,000
-  octets and a piece more, and a decode that is refused holds less than one that is accepted. A
-  refused check holds one piece more than an accepted one, which is the decoder's own copy of the
-  piece it refused.
+  octets and not more than two pieces beyond them, and a decode that is refused holds less than one
+  that is accepted. A refused check holds one piece more than an accepted one, which is the
+  decoder's own copy of the piece it refused.
 - **A bound reads no further than its answer needs.** A text whose length settles it is not read:
   a text of n code points is n to 4n octets of UTF-8, and n octets decode to n/4 to n code points.
   The rest is read a piece at a time until what is left cannot change the answer, and
@@ -226,7 +226,7 @@ reason than another's.
   this holds 2.
 - **`escape` holds twice its answer**, which is up to 9 characters for each code point: the escaped
   pieces, and what they are joined into. It takes 0.2 us a code point that is escaped, since each
-  is a call of Python's.
+  one is a call of a Python function.
 - **A conversion of a UTF-16 index** is dearest over lone surrogates, 72 to 183 ns a code point:
   Python's encoder takes each by its error handler.
 - **A part is not cut from a larger text.** `pos` and `endpos` bound a read, and a piece is the

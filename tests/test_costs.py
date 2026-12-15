@@ -201,6 +201,29 @@ def test_a_bound_reads_no_further_than_the_answer_needs() -> None:
     assert read == 0
 
 
+def test_a_bound_of_octets_stops_at_the_first_piece_that_settles_it() -> None:
+    # The fewest code points that the rest can be is its octets over four, rounded up. Pieces of 4
+    # octets of ASCII, so that the rounding decides: 4001 octets leave 1 octet after the last piece.
+    n, chunk = 4001, 4
+    octets = memoryview(b"a" * n)
+    for limit in range(2990, 3010):
+        longer = octet_bound(octets, 0, n, limit, True, chunk)
+        stop = next(
+            p
+            for p in range(0, n + chunk, chunk)
+            if p + -(-(n - min(p, n)) // 4) > limit or n <= limit
+        )
+        assert longer == (n > limit, min(stop, n)), limit
+    for limit in range(1000, 1010):
+        shorter = octet_bound(octets, 0, n, limit, False, chunk)
+        stop = next(
+            p
+            for p in range(0, n + chunk, chunk)
+            if n - min(p, n) + min(p, n) < limit or p + -(-(n - min(p, n)) // 4) >= limit
+        )
+        assert shorter == (n < limit, min(stop, n)), limit
+
+
 def test_a_bound_of_octets_through_the_public_name_reads_as_little(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
