@@ -225,9 +225,11 @@ def _twin(word: str) -> tuple[bytes, str]:
     return (word.encode() * 4000)[: len(OCTETS)], (word * 4000)[: len(TEXT)]
 
 
-def _calls(octets: bytes, text: str) -> list[tuple[Callable[[], Any], type[Exception]]]:
-    faulted = octets + b"\xff" + octets[:50]
-    cut = octets + b"\xe2\x82"
+def _calls(
+    octets: bytes, text: str, fault: bytes, cut_at_end: bytes
+) -> list[tuple[Callable[[], Any], type[Exception]]]:
+    faulted = octets + fault + octets[:50]
+    cut = octets + cut_at_end
     return [
         (partial(units.check_utf8, faulted), units.Utf8SyntaxError),
         (partial(units.decode_utf8, faulted), units.Utf8SyntaxError),
@@ -246,8 +248,10 @@ def _calls(octets: bytes, text: str) -> list[tuple[Callable[[], Any], type[Excep
 def test_a_refusal_of_one_input_and_of_another_differ_in_nothing_but_the_input() -> None:
     # Two inputs that differ outside the fault give refusals that are equal, in their messages,
     # their arguments and their attributes: the messages are fixed words and integers alone.
-    first = _calls(*_twin("secret"))
-    second = _calls(*_twin("zqxjwv"))
+    # The twins differ at the fault too: FF and C0 both begin no sequence, and E2 82 and F0 9F are
+    # both a sequence cut after two octets, so each pair has one reason, one index and one length.
+    first = _calls(*_twin("secret"), b"\xff", b"\xe2\x82")
+    second = _calls(*_twin("zqxjwv"), b"\xc0", b"\xf0\x9f")
     for (one, kind), (other, _) in zip(first, second, strict=True):
         a, b = _raised(one, kind), _raised(other, kind)
         assert str(a) == str(b) and repr(a) == repr(b) and a.args == b.args
@@ -257,21 +261,25 @@ def test_a_refusal_of_one_input_and_of_another_differ_in_nothing_but_the_input()
         assert all(isinstance(each, str | int) for each in a.args)
         # What is not the fixed words is an integer.
         assert re.sub(r"\d+", "N", str(a)) == re.sub(r"\d+", "N", str(b))
-        assert not re.search(r"[A-Za-z]*\d*secr|zqxj", str(a))
+        assert not re.search(r"secr|zqxj|xff|xc0|FF|C0|E2|F0", str(a))
     # The test of the test: a message that quoted an octet before the fault would differ.
     assert str(units.Utf8SyntaxError("x secr", "TRUNCATED", 1, 1)) != "x zqxj"
 
 
+@pytest.mark.parametrize("pos", [0, 5, 40000])
 def test_a_refusal_raced_by_a_changed_bytearray_holds_nothing(
-    monkeypatch: pytest.MonkeyPatch,
+    monkeypatch: pytest.MonkeyPatch, pos: int
 ) -> None:
     # The octets are judged well-formed, and are changed before they are decoded: the decoder
-    # then refuses, and what leaves is the library's refusal and none of its error.
-    data = bytearray(OCTETS + b"\xff" + OCTETS[:50])
+    # then refuses, and what leaves is the library's refusal and none of its error. Its index is
+    # of the whole octets, whatever the range began at.
+    fault = 60000
+    data = bytearray((WORD.encode() * 20000)[:fault] + b"\xff" + OCTETS[:50])
     monkeypatch.setattr("ltr8.unicode_units._utf8.first_fault", lambda view, start, end: None)
-    error = _raised(partial(units.decode_utf8, data), units.Utf8SyntaxError)
+    error = _raised(partial(units.decode_utf8, data, pos), units.Utf8SyntaxError)
     assert isinstance(error, units.Utf8SyntaxError)
-    assert (error.reason, error.index, error.length) == ("INVALID_START", len(OCTETS), 1)
+    assert (error.reason, error.index, error.length) == ("INVALID_START", fault, 1)
+    assert str(error) == f"the octet at index {fault} begins no sequence of UTF-8"
     assert error.__cause__ is None and error.__context__ is None
     assert MARK not in str(error) and set(vars(error)) == {"reason", "index", "length"}
     trace = error.__traceback__
