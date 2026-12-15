@@ -1,0 +1,98 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ltr8-unicode-units"
+version = "0.0.0.dev0"
+description = "Text counted and judged in Unicode's units, and quoted for a message."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+keywords = ["unicode", "utf-8", "utf-16", "code point", "length", "quotation", "text"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+  "Topic :: Software Development :: Libraries",
+  "Topic :: Text Processing :: General",
+  "Typing :: Typed",
+  # PyPI refuses a package of this classifier. It goes in the change that sets the first version.
+  "Private :: Do Not Upload",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/ltr8-io/ltr8-unicode-units-python#readme"
+Author = "https://litterat.io/"
+Repository = "https://github.com/ltr8-io/ltr8-unicode-units-python"
+Issues = "https://github.com/ltr8-io/ltr8-unicode-units/issues"
+
+[dependency-groups]
+# Exact, so that a tool's release breaks no build: a change moves a pin.
+dev = ["pytest==9.2.0", "ruff==0.17.6", "mypy==2.4.1", "build==1.6.1", "twine==7.0.0"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ltr8"]
+
+[tool.hatch.build.targets.sdist]
+# The tests ship, and with them scripts/fetch-references.sh, which fetches the hub's cases that
+# they read and that the table of escapes is made from; what it fetches, .references/, does not.
+include = [
+  "/src",
+  "/tests",
+  "/scripts",
+  "/LICENSE",
+  "/NOTICE",
+  "/README.md",
+  "/CHANGELOG.md",
+  "/pyproject.toml",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.format]
+# The table of escapes is written by scripts/generate_table.py, and CI checks that it is what the
+# script writes.
+exclude = ["src/ltr8/unicode_units/_escaped.py"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "C4", "RUF", "PL", "PT", "PIE", "RET", "TID"]
+ignore = [
+  "PLR2004", # the widths and the octets of UTF-8 are written as the standard writes them
+  "PLR0911", # a judgement has a way out for each outcome
+  "PLR0912", # as above
+  "PLR0913", # a read takes its text, its limit and its range
+  "PLR0917", # as above
+  "PT018",   # an assertion of several facts of one object reads best as one line
+]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+mypy_path = "src"
+namespace_packages = true
+explicit_package_bases = true
+warn_unreachable = true
+
+[[tool.mypy.overrides]]
+# mypy cannot infer a lambda whose parameter is bound by its default, as the reads of the suite are.
+module = "tests.test_conformance_suite"
+disable_error_code = ["misc"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = ["-ra", "--strict-markers", "--strict-config", "-p", "pytester"]
+xfail_strict = true
