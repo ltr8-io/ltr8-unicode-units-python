@@ -1,6 +1,6 @@
 """The code points that a quotation escapes, as the hub states them.
 
-The hub's commit is da21fcb28efd95785897160e499a75f9117afab5.
+The hub's commit is ed0605fe499d76a730173f019e482f2462859238.
 
 Written by scripts/generate_table.py from the table of The quotation in the hub's
 conformance/cases/README.md, and checked in CI. Unicode's data is read by nothing.
