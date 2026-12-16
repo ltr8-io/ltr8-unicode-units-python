@@ -43,7 +43,12 @@ Three of the project's rules bear on every change here:
 - **A change starts from an issue at the hub**, which a commit and a pull request name as
   `Refs ltr8-io/ltr8-unicode-units#N` and never close. Issues are off in this repository, and third
   parties cannot open pull requests here (`CONTRIBUTING.md`).
-- **The version is the project's**, the same in every port.
+- **The ports agree on `MAJOR.MINOR`, and the patch is this port's own.** A minor or major
+  version is released in every port together, on the owner's word, and this port with nothing to
+  change still releases the number. A patch is this port's alone: a fix to a defect against the
+  suite, to the cost or to the build, or packaging Python alone needs. It changes no surface and
+  no answer the suite asks for, and moves no other port's number. A prerelease is this port's own
+  and claims no alignment.
 
 ## Provenance
 
@@ -111,8 +116,10 @@ Every change reaches `main` through a pull request, prose included.
 A release goes to PyPI, and once published a version is permanent: PyPI never takes a file name
 twice, not even after the file or the project is deleted, and the sdist's and the wheel's names are
 the version's, so a version published cannot be published anew. The tag waits for the owner's word
-for that version, and the publishing is the owner's own act. The version is the project's, the same
-in every port, and the owner releases each port when it is ready; a prerelease is this port's own.
+for that version, and the publishing is the owner's own act. The ports agree on `MAJOR.MINOR`
+and the patch is this port's own: a minor or major version is released in every port together, a
+patch in this port alone, and the owner releases each when it is ready. A prerelease is this
+port's own.
 No PyPI token is stored anywhere: `.github/workflows/release.yml` is the project's trusted publisher
 on PyPI, through the `pypi` environment of `ltr8-io/ltr8-unicode-units-python`, which the owner has
 made, with the owner as required reviewer and the tags `v*` alone admitted.
