@@ -196,14 +196,14 @@ broken (the pull request lists each break).
   without raising, in each form of a text and of octets, and of the host's `len(text)`; each figure
   of the run is the adapter's exactly, and held to a count of the case files
   (`::test_the_figures_are_counted_from_the_cases`). A case is never changed to fit the port.
-  `first-lone-surrogate` and the four index formats are asked of the whole text and not of a
-  range: the reader maps an index of a range only where it is in the text's code points and
-  present. The 88 cases of `out-of-range-indexes` fail: each is refused `OUT_OF_RANGE` with the
-  host's `IndexError`, as the hub's `docs/surface.md` states, and the reader holds a refusal to be
-  of the library's own classes. That is the shared reader's to change, and the suite passes once
-  it is copied again. The run's notes list first, under `NOT HELD:`, what the adapter claims and no
-  reader can hold: the sections stated as asking a port nothing, and each format that names no
-  part of the input a refusal must not hold. No write declines a value, since there is no write.
+  The four index formats are asked of the whole text and not of a range: the reader maps an index
+  of a range only where it is in the text's code points. `first-lone-surrogate` is asked of a
+  range too, and an answer of none is left absent. The 88 cases of `out-of-range-indexes` are
+  refused `OUT_OF_RANGE` with the host's `IndexError`, as the hub's `docs/surface.md` states, and
+  the adapter states it as a host refusal (`host_refusals`). The run's notes list first, under
+  `NOT HELD:`, what the adapter claims and no reader can hold: the sections stated as asking a
+  port nothing, and each format that names no part of the input a refusal must not hold. No write
+  declines a value, since there is no write.
 - **A suite that is not fetched, or is of another commit, fails** and never skips
   (`::test_a_checkout_at_another_commit_or_none_is_a_fault` and
   `::test_the_environment_names_a_checkout_held_to_the_pin`). Each plant the hub's tool makes, and

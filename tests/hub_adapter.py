@@ -49,6 +49,7 @@ from tests.hub.suite import (
     PortRefusal,
     Read,
     Shape,
+    lacking,
     recorded,
 )
 
@@ -56,9 +57,6 @@ ROOT = Path(__file__).resolve().parent.parent
 PIN = (ROOT / "SUITE_PIN").read_text(encoding="ascii").strip()
 _LARGEST = 2**53 - 1
 _INDEX = 2**31
-# The characters about a range: the reader's own but the pilcrow, which a case of ``sampled``
-# holds, in place of which a three-em dash stands (``around_faults``).
-_AROUND = ("\U000000a7\U0001f40d", "\U00002e3b\U0001f980")
 
 
 # The shapes of the README.
@@ -220,7 +218,9 @@ def _format(
         make=make,
         reads=reads,
         refusal_class={"syntax": Utf8SyntaxError} if kind == "utf8-text" else {},
-        around=_AROUND,
+        host_refusals={"OUT_OF_RANGE": IndexError}
+        if LISTINGS[kind].reasons == _OUT_OF_RANGE
+        else {},
         **more,
     )
 
@@ -292,7 +292,7 @@ def _name_of(case: Case) -> list[str]:
 
 def _step(kind: str) -> FormatAdapter:
     """A step the port has none of, which it declares ``utf16_steps``: no case of it is asked."""
-    return _format(kind, kind, lambda options, callers: SimpleNamespace(), ())
+    return _format(kind, kind, lacking, ())
 
 
 FORMATS = {
@@ -344,14 +344,13 @@ FORMATS = {
         _whether("is_shorter_than_utf8"),
         reads_octets=False,
     ),
-    # Its index counts from the start of the whole text, and ``{}`` holds none: ``Read.indexes``
-    # maps an index of a range, but an answer that lacks the field is no index to it, so the read
-    # is asked of the whole text alone, whose index is the case's.
+    # Its index counts from the start of the whole text, and ``{}`` holds none, which
+    # ``Read.indexes`` leaves absent: the read is asked of a range too.
     "first-lone-surrogate": _format(
         "first-lone-surrogate",
         "lone_surrogate_index",
         _functions(lone_surrogate_index),
-        (Read("lone_surrogate_index", "raising", answer=_position_of, ranged=False),),
+        (Read("lone_surrogate_index", "raising", answer=_position_of, indexes=("index",)),),
         reads_octets=False,
     ),
     "utf8-text": _format(
@@ -385,7 +384,7 @@ FORMATS = {
     # range's start in UTF-16 units or octets to the option or the answer, and ``Read.indexes``
     # maps an index into the text in code points alone. So each is asked of the whole text, whose
     # answer is the case's. Its refusal, ``OUT_OF_RANGE``, is the host's ``IndexError``
-    # (``docs/surface.md``), which is of no module of the library, and the reader holds it to none.
+    # (``docs/surface.md``), stated as a host refusal (``_format``).
     "utf16-index-of-code-point": _format(
         "utf16-index-of-code-point",
         "utf16_index",
@@ -447,21 +446,21 @@ ADAPTER = Adapter(
         run=9983,
         skipped={"utf16_steps": 1552},
         asked={
-            "by code_point_index_of_utf16": 279,
+            "by code_point_index_of_utf16": 558,
             "by code_point_index_of_utf8": 2_165,
-            "by code_point_length": 13_178,
+            "by code_point_length": 14_244,
             "by decode_utf8": 47_488,
-            "by escape": 2_803,
-            "by is_longer_than_code_points": 7_129,
-            "by is_longer_than_utf8": 1_270,
-            "by is_shorter_than_code_points": 7_129,
-            "by is_shorter_than_utf8": 1_270,
-            "by lone_surrogate_index": 243,
-            "by quote": 3_024,
-            "by utf16_index": 245,
+            "by escape": 3_273,
+            "by is_longer_than_code_points": 8_311,
+            "by is_longer_than_utf8": 2_138,
+            "by is_shorter_than_code_points": 8_311,
+            "by is_shorter_than_utf8": 2_138,
+            "by lone_surrogate_index": 1_194,
+            "by quote": 3_542,
+            "by utf16_index": 490,
             "by utf16_length": 11_635,
             "by utf8_index": 1_360,
-            "by utf8_length": 348,
+            "by utf8_length": 594,
             "by utf8_refusal": 10_720,
             "check_utf8": 1_194,
             "check_utf8(a bytes whose methods lie)": 1_322,
@@ -474,6 +473,7 @@ ADAPTER = Adapter(
             "check_utf8(bytes)": 1_322,
             "check_utf8(memoryview)": 1_322,
             "code_point_index_of_utf16(str)": 279,
+            "code_point_index_of_utf16(a str whose methods lie)": 279,
             "code_point_index_of_utf8(a bytes whose methods lie)": 433,
             "code_point_index_of_utf8(a memoryview of a part)": 433,
             "code_point_index_of_utf8(bytearray)": 433,
@@ -485,12 +485,14 @@ ADAPTER = Adapter(
             "code_point_length(a range of a memoryview)": 1_297,
             "code_point_length(a range of a str in its own characters)": 486,
             "code_point_length(a range of a str)": 533,
+            "code_point_length(a range of a str beside lone surrogates)": 533,
             "code_point_length(a range of bytes in its own characters)": 1_250,
             "code_point_length(a range of bytes)": 1_297,
             "code_point_length(bytearray)": 1_297,
             "code_point_length(bytes)": 1_297,
             "code_point_length(memoryview)": 1_297,
             "code_point_length(str)": 533,
+            "code_point_length(a str whose methods lie)": 533,
             "code_point_name": 33,
             "decode_utf8": 1_194,
             "decode_utf8(a bytes whose methods lie)": 1_322,
@@ -508,42 +510,52 @@ ADAPTER = Adapter(
             "escape(a range of a memoryview)": 234,
             "escape(a range of a str in its own characters)": 231,
             "escape(a range of a str)": 235,
+            "escape(a range of a str beside lone surrogates)": 235,
             "escape(a range of bytes in its own characters)": 230,
             "escape(a range of bytes)": 234,
             "escape(bytearray)": 234,
             "escape(bytes)": 234,
             "escape(memoryview)": 234,
             "escape(str)": 235,
+            "escape(a str whose methods lie)": 235,
             "is_longer_than_code_points(a bytes whose methods lie)": 608,
             "is_longer_than_code_points(a memoryview of a part)": 608,
             "is_longer_than_code_points(a range of a bytearray)": 608,
             "is_longer_than_code_points(a range of a memoryview)": 608,
             "is_longer_than_code_points(a range of a str in its own characters)": 533,
             "is_longer_than_code_points(a range of a str)": 591,
+            "is_longer_than_code_points(a range of a str beside lone surrogates)": 591,
             "is_longer_than_code_points(a range of bytes in its own characters)": 550,
             "is_longer_than_code_points(a range of bytes)": 608,
             "is_longer_than_code_points(bytearray)": 608,
             "is_longer_than_code_points(bytes)": 608,
             "is_longer_than_code_points(memoryview)": 608,
             "is_longer_than_code_points(str)": 591,
+            "is_longer_than_code_points(a str whose methods lie)": 591,
             "is_longer_than_utf8(a range of a str in its own characters)": 402,
             "is_longer_than_utf8(a range of a str)": 434,
+            "is_longer_than_utf8(a range of a str beside lone surrogates)": 434,
             "is_longer_than_utf8(str)": 434,
+            "is_longer_than_utf8(a str whose methods lie)": 434,
             "is_shorter_than_code_points(a bytes whose methods lie)": 608,
             "is_shorter_than_code_points(a memoryview of a part)": 608,
             "is_shorter_than_code_points(a range of a bytearray)": 608,
             "is_shorter_than_code_points(a range of a memoryview)": 608,
             "is_shorter_than_code_points(a range of a str in its own characters)": 533,
             "is_shorter_than_code_points(a range of a str)": 591,
+            "is_shorter_than_code_points(a range of a str beside lone surrogates)": 591,
             "is_shorter_than_code_points(a range of bytes in its own characters)": 550,
             "is_shorter_than_code_points(a range of bytes)": 608,
             "is_shorter_than_code_points(bytearray)": 608,
             "is_shorter_than_code_points(bytes)": 608,
             "is_shorter_than_code_points(memoryview)": 608,
             "is_shorter_than_code_points(str)": 591,
+            "is_shorter_than_code_points(a str whose methods lie)": 591,
             "is_shorter_than_utf8(a range of a str in its own characters)": 402,
             "is_shorter_than_utf8(a range of a str)": 434,
+            "is_shorter_than_utf8(a range of a str beside lone surrogates)": 434,
             "is_shorter_than_utf8(str)": 434,
+            "is_shorter_than_utf8(a str whose methods lie)": 434,
             "is_valid_utf8(a bytes whose methods lie)": 1_322,
             "is_valid_utf8(a memoryview of a part)": 1_322,
             "is_valid_utf8(a range of a bytearray)": 1_322,
@@ -554,20 +566,27 @@ ADAPTER = Adapter(
             "is_valid_utf8(bytes)": 1_322,
             "is_valid_utf8(memoryview)": 1_322,
             "len": 533,
+            "lone_surrogate_index(a range of a str beside lone surrogates)": 243,
+            "lone_surrogate_index(a range of a str in its own characters)": 222,
+            "lone_surrogate_index(a range of a str)": 243,
             "lone_surrogate_index(str)": 243,
+            "lone_surrogate_index(a str whose methods lie)": 243,
             "quote(a bytes whose methods lie)": 251,
             "quote(a memoryview of a part)": 251,
             "quote(a range of a bytearray)": 251,
             "quote(a range of a memoryview)": 251,
             "quote(a range of a str in its own characters)": 253,
             "quote(a range of a str)": 259,
+            "quote(a range of a str beside lone surrogates)": 259,
             "quote(a range of bytes in its own characters)": 245,
             "quote(a range of bytes)": 251,
             "quote(bytearray)": 251,
             "quote(bytes)": 251,
             "quote(memoryview)": 251,
             "quote(str)": 259,
+            "quote(a str whose methods lie)": 259,
             "utf16_index(str)": 245,
+            "utf16_index(a str whose methods lie)": 245,
             "utf16_length(a bytes whose methods lie)": 1_298,
             "utf16_length(a memoryview of a part)": 1_298,
             "utf16_length(a range of a bytearray)": 1_298,
@@ -584,7 +603,9 @@ ADAPTER = Adapter(
             "utf8_index(memoryview)": 272,
             "utf8_length(a range of a str in its own characters)": 102,
             "utf8_length(a range of a str)": 123,
+            "utf8_length(a range of a str beside lone surrogates)": 123,
             "utf8_length(str)": 123,
+            "utf8_length(a str whose methods lie)": 123,
             "utf8_refusal(a bytes whose methods lie)": 2_516,
             "utf8_refusal(a memoryview of a part)": 2_516,
             "utf8_refusal(a range of a bytearray)": 2_516,
