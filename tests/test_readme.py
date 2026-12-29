@@ -12,9 +12,26 @@ from typing import Any
 
 import ltr8.unicode_units as library
 from ltr8.unicode_units import _escaped, code_point_length, escape, quote
-from tests.test_conformance_suite import CAPABILITIES, DECLARED, RUN, SKIPPED, TOTAL
+from tests.hub_adapter import ADAPTER
 
-README = (Path(__file__).resolve().parent.parent / "README.md").read_text(encoding="utf-8")
+ROOT = Path(__file__).resolve().parent.parent
+README = (ROOT / "README.md").read_text(encoding="utf-8")
+# The suite's figures at the pin, as the adapter states them and the reader holds them.
+RUN = ADAPTER.counts.run
+SKIPPED = ADAPTER.counts.skipped
+TOTAL = RUN + sum(SKIPPED.values())
+DECLARED = frozenset(ADAPTER.declared)
+_CAPABILITY = re.compile(r"^\| `([a-z0-9_]+)` \| ([0-9,]+) \|", re.MULTILINE)
+
+
+def _capabilities() -> dict[str, int]:
+    """The capabilities the hub's README lists that a case marks, by the number of cases that mark
+    each, which the reader holds to the suite."""
+    hub = (ROOT / ".suite" / "conformance" / "cases" / "README.md").read_text(encoding="utf-8")
+    listed = {name: int(count.replace(",", "")) for name, count in _CAPABILITY.findall(hub)}
+    return {name: count for name, count in listed.items() if count}
+
+
 # The prose as one line, which is wrapped.
 PROSE = " ".join(README.split())
 # A block within a list is indented, and so is its fence.
@@ -72,7 +89,7 @@ def test_states_the_conformance_counts() -> None:
     marked = re.search(r"suite marks (.*?); the port", PROSE)
     assert marked is not None
     assert marked[1].replace(" and ", ", ").split(", ") == [
-        f"{count:,} `{capability}`" for capability, count in CAPABILITIES.items()
+        f"{count:,} `{capability}`" for capability, count in _capabilities().items()
     ]
     assert "Python 3.11 or later" in PROSE
     assert sys.version_info >= (3, 11)

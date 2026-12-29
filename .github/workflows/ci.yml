@@ -50,10 +50,10 @@ jobs:
       - name: Typecheck
         run: mypy
 
-      # The tests read the project's conformance suite at the hub commit HUB_PIN names, which the
+      # The tests read the project's conformance suite at the hub commit SUITE_PIN names, which the
       # script takes from GitHub.
       - name: Fetch the conformance suite
-        run: scripts/fetch-references.sh
+        run: scripts/fetch-suite.sh
 
       # The escapes of a quotation are a table written from the hub's own statement of them.
       - name: Check the table of escapes

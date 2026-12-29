@@ -43,12 +43,13 @@ dev = ["pytest==9.2.0", "ruff==0.17.6", "mypy==2.4.1", "build==1.6.1", "twine==7
 packages = ["src/ltr8"]
 
 [tool.hatch.build.targets.sdist]
-# The tests ship, and with them scripts/fetch-references.sh, which fetches the hub's cases that
-# they read and that the table of escapes is made from; what it fetches, .references/, does not.
+# The tests ship, and with them the pin and scripts/fetch-suite.sh, which fetch the hub's cases
+# that they read and that the table of escapes is made from; what it fetches, .suite/, does not.
 include = [
   "/src",
   "/tests",
   "/scripts",
+  "/SUITE_PIN",
   "/LICENSE",
   "/NOTICE",
   "/README.md",
@@ -77,6 +78,10 @@ ignore = [
   "PT018",   # an assertion of several facts of one object reads best as one line
 ]
 
+[tool.ruff.lint.per-file-ignores]
+# The suite's reader, the same bytes in every Python port, is held to the rules of each.
+"tests/hub/*" = ["PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917"]
+
 [tool.mypy]
 strict = true
 files = ["src", "tests"]
@@ -84,11 +89,6 @@ mypy_path = "src"
 namespace_packages = true
 explicit_package_bases = true
 warn_unreachable = true
-
-[[tool.mypy.overrides]]
-# mypy cannot infer a lambda whose parameter is bound by its default, as the reads of the suite are.
-module = "tests.test_conformance_suite"
-disable_error_code = ["misc"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

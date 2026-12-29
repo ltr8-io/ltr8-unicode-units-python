@@ -2,7 +2,7 @@
 """
 Writes src/ltr8/unicode_units/_escaped.py, the code points that a quotation escapes, from the hub's
 own statement of them: the table of The quotation in its conformance/cases/README.md, which
-scripts/fetch-references.sh brings to .references/. Nothing of Unicode's data is read, so the table
+scripts/fetch-suite.sh brings to .suite/. Nothing of Unicode's data is read, so the table
 is the same on every Python. ``--check`` writes nothing, and fails where the file is not what the
 hub's statement makes.
 """
@@ -12,8 +12,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-README = ROOT / ".references" / "conformance" / "cases" / "README.md"
-PIN = ROOT / ".references" / "PIN"
+README = ROOT / ".suite" / "conformance" / "cases" / "README.md"
+PIN = ROOT / ".suite" / "PIN"
 TARGET = ROOT / "src" / "ltr8" / "unicode_units" / "_escaped.py"
 
 HEADER = "| Escaped | What they are |"
@@ -71,7 +71,7 @@ def render(ranges: list[tuple[int, int]], pin: str) -> str:
 
 def main() -> int:
     if not README.is_file():
-        print("generate_table: .references/ is not fetched: run scripts/fetch-references.sh")
+        print("generate_table: .suite/ is not fetched: run scripts/fetch-suite.sh")
         return 1
     pin = PIN.read_text(encoding="utf-8").strip()
     text = render(merged(statement(README.read_text(encoding="utf-8"))), pin)
