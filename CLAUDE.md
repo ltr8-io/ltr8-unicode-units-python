@@ -31,7 +31,7 @@ describes the flow across repositories. The hub holds what every port shares:
 
 - the issues, for every port: this repository takes none;
 - `conformance/cases/`, the conformance suite, whose `README.md` is the contract of what every port
-  answers. The tests here read it at the hub commit `HUB_PIN` names;
+  answers. The tests here read it at the hub commit `SUITE_PIN` names;
 - `docs/surface.md`, each public name in each language;
 - `docs/differences.md`, the differences between ports that are deliberate, and the capabilities a
   port lacks. This port lacks `utf16_steps`, and 1,552 cases are skipped.
@@ -69,7 +69,7 @@ python -m pip install --group dev
 ruff check
 ruff format --check
 mypy                                 # --strict, over src and tests
-scripts/fetch-references.sh          # the hub's cases, into .references/, at HUB_PIN
+scripts/fetch-suite.sh               # the conformance suite, into .suite/, at SUITE_PIN
 python scripts/generate_table.py --check   # _escaped.py is what the hub's statement makes
 pytest
 python scripts/measure.py --memory   # the dearest input of each entry point, asserted
@@ -86,11 +86,19 @@ patterns of this library are one class of characters each, which `tests/test_hos
 
 - The tests run against `src/`, with nothing installed. `scripts/smoke.sh` takes the one wheel in
   `dist/`.
-- `scripts/fetch-references.sh` takes the hub's `conformance/` from the sibling checkout
+- `scripts/fetch-suite.sh` takes the hub's `conformance/` from the sibling checkout
   `../ltr8-unicode-units` where that holds the commit, and otherwise from GitHub, with no token. A
   suite that is not fetched, or is of another commit, fails the tests and is never skipped.
-- `LTR8_HUB_UNICODE_UNITS` names another checkout of the hub to read the cases of, so that a change
-  to the suite is tried before the pin moves.
+  `scripts/generate_table.py` reads the table of escapes from the same `.suite/`.
+- `LTR8_HUB_UNICODE_UNITS` names another directory of the hub's suite to read the cases of. A git
+  checkout of the hub is held by its own commit: its `HEAD` must be `SUITE_PIN`, nothing under its
+  `conformance/` may differ from that commit, each file compared with the commit's blob so that no
+  index flag or ignore hides a change, and a `PIN` in it is not read. Any other directory is held by
+  its `PIN`, as `.suite/` is. To try a change to the suite before the pin moves, commit it in a
+  clone of the hub, set `SUITE_PIN` to that commit in the working tree alone, uncommitted, and name
+  the clone. With it, the hub's `ltr8cases.py plant` shows that the reader finds a fault: give
+  `--out` a directory `conformance/cases` within one that holds a `PIN` of the pin, and name that
+  directory.
 - `python scripts/measure.py` prints the time and the memory of a read of the dearest inputs, which
   the README's What a read costs states. No test holds a clock.
 
@@ -181,19 +189,39 @@ is published.
 Each is easy to break silently; the test that holds it is named, and was seen to fail with the rule
 broken (the pull request lists each break).
 
-- **Every case of the suite is asked, and passes**: 11,535 at the pin, of which 9,983 are run and
-  1,552 skipped, those of `utf16_steps`. The count of each file and of each capability is asserted
-  (`test_conformance_suite.py::test_answers_every_case`, `::test_asks_every_case_there_is`,
-  `::test_the_skips_are_exactly_the_four_steps`). Each case is asked of every read that has its
-  question, of a `str` subclass whose methods lie, of `bytes`, `bytearray` and `memoryview`, whole
-  and in a range with text around it. A declaration that marks no case is a fault
-  (`::test_a_declaration_that_marks_no_case_is_a_fault_of_the_reader`).
+- **Every case of the suite is asked**: 11,535 at the pin, of version 3 of the case format, of
+  which 9,983 are run and 1,552 skipped, those of `utf16_steps`, the one capability declared. The
+  suite's reader is `tests/hub/`, the same bytes in every Python port, and `tests/hub_adapter.py` is
+  this port's adapter of it, the one file that names the library. The library has no formats: each
+  of the hub's formats is asked of the library's functions by their own names, through an object of
+  the adapter's that binds the one option each case sets. The count of each file and each
+  capability is asserted, and the capabilities, the README's tables and its own sections are held
+  to the adapter's listing both ways (`test_hub_suite.py::test_the_suite_passes`). Each case is
+  asked of every function that answers its question, raising, answering whether and answered
+  without raising, in each form of a text and of octets, and of the host's `len(text)`; each figure
+  of the run is the adapter's exactly, and held to a count of the case files
+  (`::test_the_figures_are_counted_from_the_cases`). A case is never changed to fit the port.
+  The four index formats are asked of the whole text and not of a range: the reader maps an index
+  of a range only where it is in the text's code points. `first-lone-surrogate` is asked of a
+  range too, and an answer of none is left absent. The 88 cases of `out-of-range-indexes` are
+  refused `OUT_OF_RANGE` with the host's `IndexError`, as the hub's `docs/surface.md` states, and
+  the adapter states it as a host refusal (`host_refusals`). The run's notes list first, under
+  `NOT HELD:`, what the adapter claims and no reader can hold: the sections stated as asking a
+  port nothing, and each format that names no part of the input a refusal must not hold. No write
+  declines a value, since there is no write.
 - **A suite that is not fetched, or is of another commit, fails** and never skips
-  (`::test_a_suite_that_is_not_fetched_fails`,
-  `::test_the_pin_is_one_commit_and_the_suite_is_that_commit`). A wrong answer planted in a copy
-  fails the reader (`::test_finds_a_wrong_answer_of_each_format_first_and_last` and the tests after
-  it, and `::test_the_hubs_tool_plants_wrong_answers_and_each_is_found`).
-- **No test is skipped** (`tests/conftest.py`, `::test_no_test_skips_and_one_that_does_fails`).
+  (`::test_a_checkout_at_another_commit_or_none_is_a_fault` and
+  `::test_the_environment_names_a_checkout_held_to_the_pin`). Each plant the hub's tool makes, and
+  each table of the README planted, fails the reader alone by the hold it names
+  (`::test_each_plant_of_the_hub_fails_by_its_hold`,
+  `::test_each_table_of_the_readme_is_held_both_ways`). So does an answer planted in the library:
+  each entry point answered wrong, or left out, fails the first case that asks it
+  (`::test_each_entry_planted_wrong_fails`, `::test_each_entry_left_out_fails`).
+- **The suite's reader passes over nothing it does not know**: `tests/hub/test_reader.py` runs it
+  over a made-up library and hub (`tests/hub/made_up.py`), each of whose plants fails by the hold
+  that catches it.
+- **No test is skipped**: a skip would pass where the suite is not fetched (`tests/conftest.py`,
+  `tests/hub/test_reader.py::test_no_test_is_skipped`).
 - **The library agrees with Table 3-7 read a second time**, over every sequence of one and two
   octets, three led by 80 or above, and the edges of three and four, and every code point
   (`test_differential.py`, each test). Read in pieces of 4 to 16,384 octets it agrees with the

@@ -143,17 +143,22 @@ code points, so a loop over a `str` is already the step.
 
 ## Conformance
 
-The tests read the project's conformance suite at the hub commit that `HUB_PIN` in
-`scripts/fetch-references.sh` names: 11,535 cases of 27 files. The port lacks one capability,
+The tests read the project's conformance suite at the hub commit that `SUITE_PIN` names: 11,535
+cases of 27 files, written to version 3 of the case format. The port lacks one capability,
 `utf16_steps`, and skips the 1,552 cases of the four steps over UTF-16 indexes. It runs 9,983. The
 suite marks 4,539 `octets`, 2,342 `lone_surrogates`, 1,552 `utf16_steps`, 243 `first_lone_surrogate`
 and 229 `negative_options`; the port reads octets, holds a lone surrogate in a `str`, finds the
 first one, and holds an `int`, so it runs all but the steps. Each case is asked of every read the
-port has: of a `str`, of a subclass of `str` whose own methods fail where one is run, of `bytes`, a
-`bytearray` and a `memoryview`, each whole and as a range of a larger one with what would join or
-break the text on each side of it, raising and answered without raising, and of the host's own
-expression where the library exports none (`len(text)`). A wrong answer planted in a copy of the
-cases is shown to fail the reader.
+port has: of a `str`, of `bytes`, a `bytearray` and a `memoryview`, whole and of a part of a larger
+buffer, and of subclasses of `str` and `bytes` whose own methods lie; raising, answering whether,
+and answered without raising; and of the host's own expression where the library exports none
+(`len(text)`). Each read is asked of a range of a larger text too, with characters on each side of
+it that would join or break the text and with the text's own characters, but the four
+conversions of an index, which are asked of the whole text alone. The first lone surrogate is
+asked of a range too, and an answer of none is left absent. Of the 9,983, the 88 that refuse an
+index outside the text pass: the library refuses them with the host's `IndexError`, as the hub's
+surface states, and the suite's reader holds that class as the host's refusal. A wrong answer
+planted in a copy of the cases, or in the library, is shown to fail the reader.
 
 ## What a read costs
 
@@ -310,7 +315,7 @@ python -m pip install --group dev    # pip 25.1 or later
 ruff check
 ruff format --check
 mypy
-scripts/fetch-references.sh          # fetches the hub's cases into .references/
+scripts/fetch-suite.sh               # fetches the hub's cases into .suite/
 python scripts/generate_table.py --check
 pytest
 python scripts/measure.py --memory   # the dearest inputs; without --memory, the times too

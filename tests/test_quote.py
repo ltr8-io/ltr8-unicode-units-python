@@ -15,7 +15,7 @@ from tests import LONE, LONE_LOW
 
 ROOT = Path(__file__).resolve().parent.parent
 GENERATOR = ROOT / "scripts" / "generate_table.py"
-README = ROOT / ".references" / "conformance" / "cases" / "README.md"
+README = ROOT / ".suite" / "conformance" / "cases" / "README.md"
 
 
 def _escaped() -> set[int]:
