@@ -153,12 +153,12 @@ port has: of a `str`, of `bytes`, a `bytearray` and a `memoryview`, whole and of
 buffer, and of a subclass of `bytes` whose own methods lie; raising, answering whether, and
 answered without raising; and of the host's own expression where the library exports none
 (`len(text)`). Each read is asked of a range of a larger text too, with characters on each side of
-it that would join or break the text and with the text's own characters, but the first lone
-surrogate and the four conversions of an index, which are asked of the whole text alone. Of the
-9,983, the 88 that refuse an index outside the text do not pass yet: the library refuses them with
-an `IndexError`, as the hub's surface states, and the suite's reader holds a refusal to be of the
-library's own classes. A wrong answer planted in a copy of the cases, or in the library, is shown
-to fail the reader.
+it that would join or break the text and with the text's own characters, but the four
+conversions of an index, which are asked of the whole text alone. The first lone surrogate is
+asked of a range too, and an answer of none is left absent. Of the 9,983, the 88 that refuse an
+index outside the text pass: the library refuses them with the host's `IndexError`, as the hub's
+surface states, and the suite's reader holds that class as the host's refusal. A wrong answer
+planted in a copy of the cases, or in the library, is shown to fail the reader.
 
 ## What a read costs
 
