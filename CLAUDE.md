@@ -90,10 +90,15 @@ patterns of this library are one class of characters each, which `tests/test_hos
   `../ltr8-unicode-units` where that holds the commit, and otherwise from GitHub, with no token. A
   suite that is not fetched, or is of another commit, fails the tests and is never skipped.
   `scripts/generate_table.py` reads the table of escapes from the same `.suite/`.
-- `LTR8_HUB_UNICODE_UNITS` names another checkout of the hub to read the cases of, so that a change
-  to the suite is tried before the pin moves. It is held to the pin as `.suite/` is, by a `PIN`
-  file at its root. With it, the hub's `ltr8cases.py plant` shows that the reader finds a fault:
-  give `--out` a directory `conformance/cases` within the one it names.
+- `LTR8_HUB_UNICODE_UNITS` names another directory of the hub's suite to read the cases of. A git
+  checkout of the hub is held by its own commit: its `HEAD` must be `SUITE_PIN`, nothing under its
+  `conformance/` may differ from that commit, each file compared with the commit's blob so that no
+  index flag or ignore hides a change, and a `PIN` in it is not read. Any other directory is held by
+  its `PIN`, as `.suite/` is. To try a change to the suite before the pin moves, commit it in a
+  clone of the hub, set `SUITE_PIN` to that commit in the working tree alone, uncommitted, and name
+  the clone. With it, the hub's `ltr8cases.py plant` shows that the reader finds a fault: give
+  `--out` a directory `conformance/cases` within one that holds a `PIN` of the pin, and name that
+  directory.
 - `python scripts/measure.py` prints the time and the memory of a read of the dearest inputs, which
   the README's What a read costs states. No test holds a clock.
 
@@ -211,10 +216,7 @@ broken (the pull request lists each break).
   (`::test_each_plant_of_the_hub_fails_by_its_hold`,
   `::test_each_table_of_the_readme_is_held_both_ways`). So does an answer planted in the library:
   each entry point answered wrong, or left out, fails the first case that asks it
-  (`::test_each_entry_planted_wrong_fails`, `::test_each_entry_left_out_fails`). At the pin the
-  hub's write plant plants nothing, since no format writes, and the shared test takes its note for a
-  plant; and the README has fewer tables than the shared test asks for. Both are the shared
-  reader's to change.
+  (`::test_each_entry_planted_wrong_fails`, `::test_each_entry_left_out_fails`).
 - **The suite's reader passes over nothing it does not know**: `tests/hub/test_reader.py` runs it
   over a made-up library and hub (`tests/hub/made_up.py`), each of whose plants fails by the hold
   that catches it.

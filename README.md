@@ -150,8 +150,8 @@ suite marks 4,539 `octets`, 2,342 `lone_surrogates`, 1,552 `utf16_steps`, 243 `f
 and 229 `negative_options`; the port reads octets, holds a lone surrogate in a `str`, finds the
 first one, and holds an `int`, so it runs all but the steps. Each case is asked of every read the
 port has: of a `str`, of `bytes`, a `bytearray` and a `memoryview`, whole and of a part of a larger
-buffer, and of a subclass of `bytes` whose own methods lie; raising, answering whether, and
-answered without raising; and of the host's own expression where the library exports none
+buffer, and of subclasses of `str` and `bytes` whose own methods lie; raising, answering whether,
+and answered without raising; and of the host's own expression where the library exports none
 (`len(text)`). Each read is asked of a range of a larger text too, with characters on each side of
 it that would join or break the text and with the text's own characters, but the four
 conversions of an index, which are asked of the whole text alone. The first lone surrogate is
